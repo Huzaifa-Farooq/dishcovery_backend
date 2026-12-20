@@ -6,6 +6,7 @@ from sqlalchemy import (
     Text,
     ForeignKey,
     CheckConstraint,
+    UniqueConstraint
 )
 from sqlalchemy.dialects.postgresql import ARRAY
 
@@ -85,6 +86,10 @@ class Ingredient(Base):
 
     recipe: Mapped["Recipe"] = relationship(back_populates="ingredients")
 
+    __table_args__ = (
+        UniqueConstraint("recipe_id", "ingredient_name", name="uq_recipe_ingredient"),
+    )
+
 
 class Instruction(Base):
     __tablename__ = "instructions"
@@ -97,6 +102,11 @@ class Instruction(Base):
 
     recipe: Mapped["Recipe"] = relationship(back_populates="instructions")
 
+    __table_args__ = (
+        UniqueConstraint("recipe_id", "step_no", name="uq_recipe_instruction"),
+        
+    )
+
 
 class Nutrition(Base):
     __tablename__ = "nutrition"
@@ -107,6 +117,10 @@ class Nutrition(Base):
     quantity: Mapped[float | None] = mapped_column(Float)
 
     recipe: Mapped["Recipe"] = relationship(back_populates="nutrition")
+
+    __table_args__ = (
+        UniqueConstraint("recipe_id", "nutrient", name="uq_recipe_nutrient"),
+    )
 
 
 class Rating(Base):
@@ -136,6 +150,10 @@ class TemporalProcess(Base):
 
     recipe: Mapped["Recipe"] = relationship(back_populates="temporal_process")
 
+    __table_args__ = (
+        UniqueConstraint("recipe_id", "step_no", name="uq_recipe_temporal_process"),
+    )
+
 
 class Utensil(Base):
     __tablename__ = "utensils"
@@ -145,3 +163,7 @@ class Utensil(Base):
     utensil_name: Mapped[str] = mapped_column(String(255), nullable=False)
 
     recipe: Mapped["Recipe"] = relationship(back_populates="utensils")
+
+    __table_args__ = (
+        UniqueConstraint("recipe_id", "utensil_name", name="uq_recipe_utensil"),
+    )
