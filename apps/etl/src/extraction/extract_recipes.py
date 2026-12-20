@@ -20,7 +20,6 @@ def extract_recipe(recipe):
         "Recipe URL": recipe.get("Recipe URL"),
         "PrimaryImage": recipe.get("PrimaryImage"),
         "OtherImages": recipe.get("OtherImages"),
-        "filename": recipe.get("filename"),
     }
 
 

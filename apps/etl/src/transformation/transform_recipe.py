@@ -27,13 +27,13 @@ RECIPE_KEY_MAPPING = {
 
 
 def parse_qty(raw):
-    if raw is None: return None
-    s = str(raw).strip()
-    if not s: return None
-    try: 
-        return float(sum(Fraction(p) for p in s.split()))   # "1/2" -> 0.5, "1 1/2" -> 1.5
-    except (ValueError, ZeroDivisionError): 
-        return None      # "2-3", "a pinch" -> None
+    """'1' -> 1.0, '1/2' -> 0.5, '1 1/2' -> 1.5, None/'' -> None; ranges like '2-3' -> None (flag it)."""
+    if raw in (None, ""):
+        return None
+    try:
+        return float(sum(Fraction(p) for p in str(raw).split()))
+    except (ValueError, ZeroDivisionError):
+        return None
 
 
 def parse_cuisine(cuisine_str):
@@ -71,15 +71,15 @@ def parse_servings(servings_str):
 
     if '-' not in servings_str and servings_str.isdigit():
         return {
-            "serving_quantity_min": int(servings_str),
-            "serving_quantity_max": int(servings_str),
+            "serving_quantity_min": parse_qty(servings_str),
+            "serving_quantity_max": parse_qty(servings_str),
             "serving_unit": "servings"
         }
 
     if re.search(r'^\d{1,}\s*-\s*\d{1,}$', servings_str):
         return {
-            "serving_quantity_min": int(servings_str.split('-')[0].strip()),
-            "serving_quantity_max": int(servings_str.split('-')[1].strip()),
+            "serving_quantity_min": parse_qty(servings_str.split('-')[0].strip()),
+            "serving_quantity_max": parse_qty(servings_str.split('-')[1].strip()),
             "serving_unit": "servings"
         }
 
@@ -94,8 +94,8 @@ def parse_servings(servings_str):
         serving_max = serving_str.split('-')[1].strip() if '-' in serving_str else serving_min
  
         return {
-            "serving_quantity_min": int(serving_min),
-            "serving_quantity_max": int(serving_max),
+            "serving_quantity_min": parse_qty(serving_min),
+            "serving_quantity_max": parse_qty(serving_max),
             "serving_unit": "servings"
         }
 
@@ -115,8 +115,8 @@ def parse_servings(servings_str):
             serving_quantity_min = serving_quantity_max = quantity_str
 
         return {
-            "serving_quantity_min": int(serving_quantity_min),
-            "serving_quantity_max": int(serving_quantity_max),
+            "serving_quantity_min": parse_qty(serving_quantity_min),
+            "serving_quantity_max": parse_qty(serving_quantity_max),
             "serving_unit": unit_str
         }
 
@@ -216,8 +216,8 @@ def transform_recipe(df: pl.DataFrame) -> pl.DataFrame:
 
 OTHER_IMAGES_SCHEMA = pl.List(pl.Utf8)
 SERVINGS_SCHEMA = pl.Struct([
-    pl.Field("serving_quantity_min", pl.Int64),
-    pl.Field("serving_quantity_max", pl.Int64),
+    pl.Field("serving_quantity_min", pl.Float64),
+    pl.Field("serving_quantity_max", pl.Float64),
     pl.Field("serving_unit", pl.Utf8)
 ])
 CUISINE_SCHEMA = pl.Struct([

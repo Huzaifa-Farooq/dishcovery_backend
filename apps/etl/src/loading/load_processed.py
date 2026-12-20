@@ -7,9 +7,7 @@ from loading.postgres import load_processed_to_postgres
 def load_processed(
     dataframes_dict,
     output_dir,
-    *,
     load_to_database=True,
-    database_url=None,
 ):
     os.makedirs(output_dir, exist_ok=True)
     for name, df in dataframes_dict.items():

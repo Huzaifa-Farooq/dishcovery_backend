@@ -40,4 +40,7 @@ def validate_schema(name, df: pl.DataFrame) -> pl.DataFrame:
         bad_rows = df[row_ids]
         print("Failing rows:")
         print(bad_rows)
+        import json
+        with open('bad.json', 'w') as f:
+            json.dump(bad_rows.to_dicts(), f, indent=4)
         raise e

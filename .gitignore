@@ -6,19 +6,21 @@ __pycache__/
 *.py.class
 *.pyc
 *.pytest*
+.pytest_cache/
 
 data/
+
+.pyc
 
 .venv/
 env/
 .envrc
+
 .env
+.env.*
+!.env.example
 
 *.log
 
 .vscode/
 .idea/
-
-.env
-.env.*
-!.env.example

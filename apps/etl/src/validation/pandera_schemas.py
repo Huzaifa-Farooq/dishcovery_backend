@@ -4,6 +4,7 @@ import polars as pl
 
 class IngredientSchema(pa.DataFrameModel):
     recipe_id: int = pa.Field(ge=1)
+    ingredient_no: int = pa.Field(ge=1)
     ingredient_name: str
     quantity: float = pa.Field(ge=0, nullable=True)
     unit: str = pa.Field(nullable=True)
@@ -45,15 +46,14 @@ class RecipeSchema(pa.DataFrameModel):
     recipedb_url: str = pa.Field(nullable=True)
     primary_image: str = pa.Field(nullable=True)
     other_images: list[str] = pa.Field(nullable=True)
-    filename: str = pa.Field(nullable=False)
     calories_total: float = pa.Field(ge=0, nullable=True)
     protein_g_total: float = pa.Field(ge=0, nullable=True)
     fat_g_total: float = pa.Field(ge=0, nullable=True)
     carbs_g_total: float = pa.Field(ge=0, nullable=True)
     preparation_time_minutes: int = pa.Field(ge=0, nullable=True)
     cooking_time_minutes: int = pa.Field(ge=0, nullable=True)
-    serving_quantity_min: int = pa.Field(ge=0, nullable=True)
-    serving_quantity_max: int = pa.Field(ge=0, nullable=True)
+    serving_quantity_min: float = pa.Field(ge=0, nullable=True)
+    serving_quantity_max: float = pa.Field(ge=0, nullable=True)
     serving_unit: str = pa.Field(nullable=True)
 
     @pa.dataframe_check

@@ -12,7 +12,18 @@ RENAME_COLS_MAP = {
     "Total Lipid (Fat) (g)": "fat_g",
 }
 
+
 def transform_ingredients(df: pl.DataFrame) -> pl.DataFrame:
     df = df.explode('data').unnest()
+    df = df.unique(subset=df.columns, maintain_order=True)
+    df = df.with_columns(
+        (
+            pl.col("recipe_id")
+            .cum_count()
+            .over("recipe_id")
+            .alias("ingredient_no")
+            .cast(pl.Int64) # match pandera schema
+        )
+    )
     df = df.rename(RENAME_COLS_MAP)
     return df

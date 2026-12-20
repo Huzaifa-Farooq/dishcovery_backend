@@ -25,32 +25,17 @@ RAW_DIR = os.path.join(BASE_DATA_DIR, "raw")
 STAGING_DIR = os.path.join(BASE_DATA_DIR, "staging")
 PROCESSED_DIR = os.path.join(BASE_DATA_DIR, "processed")
 
-processed_dfs = {
-    'recipe': None,
-    'ingredients': None,
-    'instructions': None,
-    'nutrition': None,
-    'ratings': None,
-    'temporal_process': None,
-    'utensils': None
-}
-for k, v in processed_dfs.items():
-    processed_dfs[k] = pl.read_parquet(os.path.join(PROCESSED_DIR, f"{k}.parquet"))
-
-load_processed_to_postgres(processed_dfs)
-
-exit()
-
-
 # create required directories
 for dir in [STAGING_DIR, PROCESSED_DIR]:
     os.makedirs(dir, exist_ok=True)
 
 # 1. Ingestion
+print("1.Ingestion")
 recipes = load_recipes_from_json(RAW_DIR)
 print(f"Total recipes loaded: {len(recipes)}")
 
 # 2. Extraction - extract relevant fields as separate key, object attributes
+print("2.Extraction")
 extracted_data = {}
 for recipe in recipes:
     recipe_id, recipe_obj = extract_all(recipe)
@@ -62,6 +47,7 @@ for recipe in recipes:
         })
 
 # 3. Staging - save extracted data to staging directory
+print("3.Staging")
 STAGING_SCHEMAS = {
     "recipe": RECIPE_STAGING_SCHEMA,
     "ingredients": INGREDIENTS_STAGING_SCHEMA,
@@ -83,13 +69,14 @@ for column, column_data in staging_dfs.items():
     column_data.write_parquet(os.path.join(STAGING_DIR, f"{column}.parquet"))
 
 # 4. Transformation - apply transformations to the staged data
+print("4.Transformation")
 transformed_dfs = {}
 for column, column_data in staging_dfs.items():
     print(f"Transforming {column}...")
     transformed_dfs[column] = transform(column, column_data)
 
-# # 5. validation
+# 5. validation
 validated_dfs = validate_all(transformed_dfs)
 
-# # 6. Load - save the validated data to processed directory
-load_processed(validated_dfs, PROCESSED_DIR)
+# 6. Load - save the validated data to processed directory
+load_processed(validated_dfs, PROCESSED_DIR, True)

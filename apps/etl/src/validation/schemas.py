@@ -20,7 +20,6 @@ RECIPE_STAGING_SCHEMA = pl.Struct([
         pl.Field("Recipe URL", pl.Utf8),
         pl.Field("PrimaryImage", pl.Utf8),
         pl.Field("OtherImages", pl.List(pl.Utf8)),
-        pl.Field("filename", pl.Utf8),
     ]))
     ])
 

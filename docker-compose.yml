@@ -32,8 +32,10 @@ services:
 
   api:
     image: dishcovery-app-backend:latest
-    build: .
-    env_file: .env
+    build:
+      context: .
+      dockerfile: apps/dishcovery_api/Dockerfile
+    env_file: apps/dishcovery_api/.env
     ports:
       - "8000:8000"
     depends_on:
