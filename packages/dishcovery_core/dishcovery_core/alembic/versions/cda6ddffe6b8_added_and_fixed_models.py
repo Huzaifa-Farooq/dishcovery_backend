@@ -1,19 +1,19 @@
-"""added models for ETL
+"""added and fixed models
 
-Revision ID: 668b725324f0
-Revises: 1638bbdb6310
-Create Date: 2026-12-19 22:50:29.395517
+Revision ID: cda6ddffe6b8
+Revises: 8d38c36d26a0
+Create Date: 2026-12-20 11:06:40.375978
 
 """
 from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
-
+from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = '668b725324f0'
-down_revision: Union[str, Sequence[str], None] = '1638bbdb6310'
+revision: str = 'cda6ddffe6b8'
+down_revision: Union[str, Sequence[str], None] = '8d38c36d26a0'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
@@ -29,10 +29,10 @@ def upgrade() -> None:
     sa.Column('region', sa.String(length=100), nullable=True),
     sa.Column('continent', sa.String(length=100), nullable=True),
     sa.Column('dietary_style', sa.String(length=100), nullable=True),
-    sa.Column('source', sa.String(length=255), nullable=True),
+    sa.Column('source', sa.Text(), nullable=True),
     sa.Column('recipedb_url', sa.Text(), nullable=True),
     sa.Column('primary_image', sa.Text(), nullable=True),
-    sa.Column('other_images', sa.JSON(), nullable=True),
+    sa.Column('other_images', postgresql.ARRAY(sa.Text()), nullable=True),
     sa.Column('filename', sa.String(length=255), nullable=False),
     sa.Column('calories_total', sa.Float(), nullable=True),
     sa.Column('protein_g_total', sa.Float(), nullable=True),

@@ -16,12 +16,14 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
 import os
+from pathlib import Path
 
 from alembic import context
 
 from dotenv import load_dotenv
 
-load_dotenv('../.env')
+ROOT_DIR = Path(__file__).resolve().parents[4]
+load_dotenv(ROOT_DIR / ".env")
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -45,14 +47,14 @@ target_metadata = Base.metadata
 
 
 def get_database_url() -> str:
-    return "postgresql://postgres:postgres@localhost:5432/test_db"
-
     database_url = os.getenv("DATABASE_URL")
 
     if not database_url:
         raise RuntimeError(
             "DATABASE_URL environment variable is not set."
         )
+
+    return database_url
 
 
 def run_migrations_offline() -> None:

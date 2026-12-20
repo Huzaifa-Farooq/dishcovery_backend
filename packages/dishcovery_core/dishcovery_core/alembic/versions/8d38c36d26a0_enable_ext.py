@@ -1,8 +1,8 @@
-"""enable pg_trgm extension
+"""enable_ext
 
-Revision ID: 1638bbdb6310
+Revision ID: 8d38c36d26a0
 Revises: 
-Create Date: 2026-12-19 22:49:26.247753
+Create Date: 2026-12-20 11:05:26.762583
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '1638bbdb6310'
+revision: str = '8d38c36d26a0'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
