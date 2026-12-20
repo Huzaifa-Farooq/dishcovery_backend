@@ -8,7 +8,7 @@ class Recipe(Base):
 
     # Identifiers
     id = Column(Integer, primary_key=True, index=True)
-    recipe_id = Column(String, unique=True, index=True)
+    recipe_id = Column(Integer, unique=True, index=True)
 
     # Core info
     title = Column(String, nullable=False, index=True)

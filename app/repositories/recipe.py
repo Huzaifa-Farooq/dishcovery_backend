@@ -8,8 +8,6 @@ from app.schemas.recipe import RecipeFilters, RecipeSummary
 
 
 class RecipeRepository:
-    """Database access layer for recipes."""
-
     def __init__(self, db: Session):
         self.db = db
 

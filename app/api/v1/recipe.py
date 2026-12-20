@@ -1,9 +1,10 @@
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.cache import cached, make_key
+from app.core.security import decode_token
 from app.db.session import get_db
 from app.schemas.recipe import (
     FiltersMetaData,
@@ -77,7 +78,7 @@ def search_recipes(
         return {
             "total": total,
             "items": [
-                RecipeSummary.model_validate(item).model_dump(mode="json")
+                item.model_dump(mode="json")
                 for item in results
             ],
             "skip": skip,

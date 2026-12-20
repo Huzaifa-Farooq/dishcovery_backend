@@ -45,6 +45,7 @@ class RecipeBase(BaseModel):
     protein: Optional[float] = None
     fat: Optional[float] = None
     carbohydrates: Optional[float] = None
+    is_favourite: bool = False
 
 
 # Full schema (for detail pages / API response)

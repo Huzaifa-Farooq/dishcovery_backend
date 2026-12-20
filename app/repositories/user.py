@@ -6,8 +6,6 @@ from app.models.user import User
 
 
 class UserRepository:
-    """Database access layer for users."""
-
     def __init__(self, db: Session):
         self.db = db
 
