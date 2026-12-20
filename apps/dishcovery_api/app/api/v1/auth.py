@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import UserAlreadyExistsException
 from app.db.session import get_db
-from app.models.user import User
+from dishcovery_core.models.user import User
 
 from app.services.auth_service import AuthService
 from app.core.security import (

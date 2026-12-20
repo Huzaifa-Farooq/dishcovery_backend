@@ -25,7 +25,7 @@ app.middleware("http")(limit_api_requests)
 
 # include routes from recipe.py
 app.include_router(recipe.router, prefix="/api/v1/recipes", tags=["recipes"])
-app.include_router(auth.router, prefix="/api/v1/", tags=["auth"])
+app.include_router(auth.router, prefix="/api/v1", tags=["auth"])
 
 
 @app.get("/health", tags=["ops"])

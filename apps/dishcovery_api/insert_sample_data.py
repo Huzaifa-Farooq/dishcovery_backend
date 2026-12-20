@@ -2,8 +2,8 @@ import json
 import os
 from sqlalchemy.orm import Session
 from app.db.session import SessionLocal, engine
-from app.models.recipe import Recipe
-from app.models.recipe import Base
+from dishcovery_core.models.recipe import Recipe
+from dishcovery_core.models.recipe import Base
 from app.schemas.recipe import RecipeDetail, Ingredient, Nutrient, TemporalProcess
 
 import re

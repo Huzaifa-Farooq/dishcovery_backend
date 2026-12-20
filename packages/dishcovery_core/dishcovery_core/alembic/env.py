@@ -1,15 +1,27 @@
-from app.db.base_class import Base
-from app.models.recipe import Recipe
-from app.models.favourite_recipes import FavouriteRecipe
-from app.models.user import User
-from app.core.config import Settings
+from dishcovery_core.db.base_class import Base
+
+from dishcovery_core.models.favourite_recipes import FavouriteRecipe
+from dishcovery_core.models.user import User
+from dishcovery_core.models.models import (
+    Instruction, 
+    Nutrition, 
+    Rating, 
+    TemporalProcess, 
+    Utensil,
+    Recipe
+)
 
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
+import os
 
 from alembic import context
+
+from dotenv import load_dotenv
+
+load_dotenv('../.env')
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -32,6 +44,17 @@ target_metadata = Base.metadata
 # ... etc.
 
 
+def get_database_url() -> str:
+    return "postgresql://postgres:postgres@localhost:5432/test_db"
+
+    database_url = os.getenv("DATABASE_URL")
+
+    if not database_url:
+        raise RuntimeError(
+            "DATABASE_URL environment variable is not set."
+        )
+
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode.
 
@@ -44,7 +67,7 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    url = Settings().DATABASE_URL
+    url = get_database_url()
     
     context.configure(
         url=url,
@@ -65,7 +88,7 @@ def run_migrations_online() -> None:
 
     """
     alembic_config = config.get_section(config.config_ini_section)
-    alembic_config['sqlalchemy.url'] = Settings().DATABASE_URL
+    alembic_config['sqlalchemy.url'] = get_database_url()
     connectable = engine_from_config(
         alembic_config,
         prefix="sqlalchemy.",
@@ -74,11 +97,14 @@ def run_migrations_online() -> None:
 
     with connectable.connect() as connection:
         context.configure(
-            connection=connection, target_metadata=target_metadata
+            connection=connection, 
+            target_metadata=target_metadata
         )
 
         with context.begin_transaction():
             context.run_migrations()
+
+    connectable.dispose()
 
 
 if context.is_offline_mode():

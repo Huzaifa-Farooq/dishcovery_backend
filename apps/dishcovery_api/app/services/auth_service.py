@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import UserAlreadyExistsException
 from app.core.security import hash_password, verify_password
-from app.models.user import User, UserRole
+from dishcovery_core.models.user import User, UserRole
 from app.repositories.user import UserRepository
 
 

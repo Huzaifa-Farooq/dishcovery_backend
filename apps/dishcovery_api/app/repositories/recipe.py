@@ -3,7 +3,7 @@ from typing import List, Optional, Tuple
 from sqlalchemy import func
 from sqlalchemy.orm import Session, load_only
 
-from app.models.recipe import Recipe
+from dishcovery_core.models import Recipe
 from app.schemas.recipe import RecipeFilters, RecipeSummary
 
 

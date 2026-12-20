@@ -6,7 +6,7 @@ from app.db.session import get_db
 from app.db.base_class import Base
 from app.main import app
 import os
-from app.models.recipe import Recipe
+from dishcovery_core.models.recipe import Recipe
 
 
 # Use environment variable DATABASE_URL if present (set in GitHub Actions)

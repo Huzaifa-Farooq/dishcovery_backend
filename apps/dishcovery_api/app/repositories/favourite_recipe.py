@@ -2,8 +2,8 @@ from typing import List, Set
 
 from sqlalchemy.orm import Session, load_only
 
-from app.models.favourite_recipes import FavouriteRecipe
-from app.models.recipe import Recipe
+from dishcovery_core.models import FavouriteRecipe
+from dishcovery_core.models import Recipe
 from app.schemas.recipe import RecipeSummary
 
 
@@ -12,7 +12,7 @@ class FavouriteRecipeRepository:
         self.db = db
 
     def get_favourite_recipes_by_user_id(self, user_id: int, skip: int, limit: int) -> List[Recipe]:
-        summary_columns = [getattr(Recipe, name) for name in RecipeSummary.model_fields]
+        summary_columns = [getattr(Recipes, name) for name in RecipeSummary.model_fields]
         return (
             self.db.query(Recipe)
             .options(load_only(*summary_columns))
