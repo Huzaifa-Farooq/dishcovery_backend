@@ -40,14 +40,17 @@ class RecipeService:
         recipes = self.repository.get_by_country(country, skip, limit)
         return [RecipeSummary.model_validate(recipe) for recipe in recipes]
 
+    def get_continents(self) -> List[str]:
+        return self.repository.get_continents()
+
     def get_regions(self) -> List[str]:
         return self.repository.get_regions()
 
-    def get_subregions(self) -> List[str]:
-        return self.repository.get_subregions()
-
     def get_countries(self, region: Optional[str] = None) -> List[str]:
         return self.repository.get_countries(region)
+
+    def get_cuisines(self, continent: Optional[str] = None, region: Optional[str] = None) -> List[str]:
+        return self.repository.get_cuisines(continent, region)
 
     def get_dietary_styles(self) -> List[str]:
         return self.repository.get_dietary_styles()

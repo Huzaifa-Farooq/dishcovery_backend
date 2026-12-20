@@ -11,9 +11,10 @@ def parse_instruction(instruction: str):
         }
 
     regex = re.compile(r'^(\d{1,})\.')
+    text = regex.sub('', instruction).strip()
     return {
             "step_no": int(regex.search(instruction).group(1)),
-            "text": regex.sub('', instruction).strip().title()
+            "text": text[0].upper() + text[1:]
         }   
 
 

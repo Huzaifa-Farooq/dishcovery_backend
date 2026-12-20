@@ -36,14 +36,14 @@ def get_filters_metadata(service: RecipeService = Depends(get_recipe_service)):
     )
 
 
+@router.get("/continents", response_model=List[str])
+def get_continents(service: RecipeService = Depends(get_recipe_service)):
+    return cached(make_key("continents"), TTL_METADATA, service.get_continents)
+
+
 @router.get("/regions", response_model=List[str])
 def get_regions(service: RecipeService = Depends(get_recipe_service)):
     return cached(make_key("regions"), TTL_METADATA, service.get_regions)
-
-
-@router.get("/subregions", response_model=List[str])
-def get_subregions(service: RecipeService = Depends(get_recipe_service)):
-    return cached(make_key("subregions"), TTL_METADATA, service.get_subregions)
 
 
 @router.get("/countries", response_model=List[str])
@@ -52,6 +52,19 @@ def get_countries(region: Optional[str] = None, service: RecipeService = Depends
         make_key("countries", region=region),
         TTL_METADATA,
         lambda: service.get_countries(region=region),
+    )
+
+
+@router.get("/cuisines", response_model=List[str])
+def get_cuisines(
+    continent: Optional[str] = None,
+    region: Optional[str] = None,
+    service: RecipeService = Depends(get_recipe_service),
+):
+    return cached(
+        make_key("cuisines", continent=continent, region=region),
+        TTL_METADATA,
+        lambda: service.get_cuisines(continent=continent, region=region),
     )
 
 

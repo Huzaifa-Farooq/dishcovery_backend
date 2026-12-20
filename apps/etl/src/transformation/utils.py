@@ -63,7 +63,10 @@ def get_country_from_cuisine(cuisine):
         "Russian": "Russia",
         "Saudi Arabian": "Saudi Arabia",
         "Scottish": "Scotland",
-
+        "Thai": "Thailand",
+        "Spanish": "Spain",
+        "Swedish": "Sweden",
+        
         # special cases
         "Rest Caribbean": None,
         "Rest Eastern European": None,
