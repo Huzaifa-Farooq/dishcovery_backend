@@ -1,58 +1,47 @@
-name: Deploy to ECS
+name: Build and push API image
 
 on:
-  # run on completion of CI
-  workflow_run:
-    workflows: ["CI"]
-    branches: [dishcovery_api]
-    types:
-      - completed
+  push:
+    branches: [master]
+    paths:
+      - "apps/dishcovery_api/**"
+      - "packages/dishcovery_core/**"
+      - ".github/workflows/deploy.yaml"
+  workflow_dispatch:
+
+# queue builds
+concurrency:
+  group: build-api
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  ECR_REPOSITORY: dishcovery-api
+  AWS_ROLE_ARN: arn:aws:iam::369069915299:role/github-actions-dishcovery-deploy
 
 jobs:
-  deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'dishcovery_api' }}
+  build-and-push:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/checkout@v6
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+      # sends the OIDC token to AWS and gets back temporary credentials
+      - uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: eu-north-1
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
 
-      - name: Log in to Amazon ECR
-        id: login-ecr
+      - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build, tag, and push Docker image
+      - name: Build and push image
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
         run: |
-          IMAGE_TAG=latest
-          ECR_REGISTRY=${{ steps.login-ecr.outputs.registry }}
-          ECR_REPOSITORY=fastapi-app
-
-          docker build -f apps/dishcovery_api/Dockerfile -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-
-      - name: Render Amazon ECS task definition
-        id: task-def
-        uses: aws-actions/amazon-ecs-render-task-definition@v1
-        with:
-          task-definition: apps/dishcovery_api/ecs-task-def.json
-          container-name: fastapi-app
-          image: ${{ steps.login-ecr.outputs.registry }}/fastapi-app:latest
-          environment-variables: |
-            DATABASE_URL=${{ secrets.DATABASE_URL }}
-
-      - name: Deploy Amazon ECS task definition
-        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
-        with:
-          task-definition: ${{ steps.task-def.outputs.task-definition }}
-          service: fastapi_app_service
-          cluster: striking-giraffe-vu197m
-          wait-for-service-stability: true
+          docker build -f apps/dishcovery_api/Dockerfile -t $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker push $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
