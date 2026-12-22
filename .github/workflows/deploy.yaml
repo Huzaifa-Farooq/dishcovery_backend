@@ -83,7 +83,7 @@ jobs:
               {"name": "SECRET_KEY", "value": ""},
               {"name": "ALGORITHM", "value": ""},
               {"name": "DEBUG", "value": "false"},
-              {"name": "CORS_ORIGINS", "value": "http://localhost:3000"}
+              {"name": "CORS_ORIGINS", "value": "https://dishcovery-pink.vercel.app"}
             ]
           secrets: |
             [
