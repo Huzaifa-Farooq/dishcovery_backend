@@ -26,23 +26,10 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.build.outputs.image }}
     steps:
       - uses: actions/checkout@v6
-
-      - name: Show error (debug)
-        run: |
-          python3 - <<'EOF'
-          import os, json, base64, urllib.request
-          req = urllib.request.Request(
-              os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sts.amazonaws.com",
-              headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]},
-          )
-          tok = json.load(urllib.request.urlopen(req))["value"]
-          p = tok.split(".")[1]
-          p += "=" * (-len(p) % 4)
-          c = json.loads(base64.urlsafe_b64decode(p))
-          print({k: c.get(k) for k in ("sub", "aud", "repository", "ref")})
-          EOF
 
       # sends the OIDC token to AWS and gets back temporary credentials
       - uses: aws-actions/configure-aws-credentials@v6
@@ -53,10 +40,47 @@ jobs:
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build and push image
+      - id: build
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker build -f apps/dishcovery_api/Dockerfile -t $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
-          docker push $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          IMAGE=$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker build -f apps/dishcovery_api/Dockerfile -t $IMAGE .
+          docker push $IMAGE
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy to ECS Express Mode
+        uses: aws-actions/amazon-ecs-deploy-express-service@v1
+        with:
+          service-name: dishcovery-api-272b
+          cluster: default
+          image: ${{ needs.build-and-push.outputs.image }}
+          execution-role-arn: arn:aws:iam::369069915299:role/dishcovery-ecs-execution-role
+          infrastructure-role-arn: arn:aws:iam::369069915299:role/ecsInfrastructureRoleForExpressServices
+          container-port: 8000
+          health-check-path: /health
+          cpu: "512"
+          memory: "1024"
+          max-task-count: 2
+          environment-variables: |
+            [
+              {"name": "PROJECT_NAME", "value": "Dishcovery"},
+              {"name": "ACCESS_TOKEN_EXPIRE_MINUTES", "value": "60"},
+              {"name": "CACHE_ENABLED", "value": "false"},
+              {"name": "DEBUG", "value": "false"},
+              {"name": "CORS_ORIGINS", "value": "http://localhost:3000"}
+            ]
+          secrets: |
+            [
+              {"name": "DATABASE_URL", "valueFrom": "arn:aws:secretsmanager:eu-north-1:369069915299:secret:dishcovery/database-url-4dh1gb"}
+            ]
