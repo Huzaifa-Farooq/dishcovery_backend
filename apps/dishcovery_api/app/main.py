@@ -7,16 +7,16 @@ from app.core.cache import ping, cache_stats
 from app.core.config import Settings
 from app.core.rate_limit import limit_api_requests
 
-
+settings = Settings()
 app = FastAPI(
-    title=Settings().PROJECT_NAME,
-    debug=True,
+    title=settings.PROJECT_NAME,
+    debug=settings.DEBUG,
 )
 
 # middlewares
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],
+    allow_origins=settings.cors_origins_list,
     allow_credentials=True,
     allow_methods=["GET"],    # allow GET only.
     allow_headers=["*"],    # allow all headers
