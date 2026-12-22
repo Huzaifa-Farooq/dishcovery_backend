@@ -8,6 +8,8 @@ redis
 python-jose
 passlib
 bcrypt
+psycopg2-binary
+psycopg[binary]
 uvicorn[standard]
 greenlet==3.2.4
 h11==0.16.0
