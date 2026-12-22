@@ -71,6 +71,7 @@ jobs:
           health-check-path: /health
           cpu: "512"
           memory: "1024"
+          min-task-count: 1
           max-task-count: 2
           environment-variables: |
             [
