@@ -78,6 +78,10 @@ jobs:
               {"name": "PROJECT_NAME", "value": "Dishcovery"},
               {"name": "ACCESS_TOKEN_EXPIRE_MINUTES", "value": "60"},
               {"name": "CACHE_ENABLED", "value": "false"},
+              {"name": "CACHE_VERSION", "value": "v1"},
+              {"name": "REDIS_URL", "value": ""},
+              {"name": "SECRET_KEY", "value": ""},
+              {"name": "ALGORITHM", "value": ""},
               {"name": "DEBUG", "value": "false"},
               {"name": "CORS_ORIGINS", "value": "http://localhost:3000"}
             ]
