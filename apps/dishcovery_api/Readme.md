@@ -28,6 +28,9 @@ Open [`/docs`](https://di-35769b93eb47470a955d7f1efc76366a.ecs.eu-north-1.on.aws
 
 Sorting uses a whitelist of fields rather than arbitrary column names, and a stable secondary order keeps pagination consistent.
 
+### Requests rate limiting
+Recipe requests are rate limited by using FastAPI middleware to 30 requests/minute using user's IP address.
+
 ## Configuration
 
 Settings are read with pydantic-settings from environment variables, falling back to a `.env` file in the working directory. Real environment variables take precedence.
