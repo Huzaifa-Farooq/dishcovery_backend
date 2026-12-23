@@ -28,7 +28,7 @@ dishcovery_core/
 
 All foreign keys use `ON DELETE CASCADE`, so deleting a recipe removes its related rows.
 
-## Design notes
+## Design Choices
 
 **Upsert keys live on the models.** Each model has an `upsert_keys` class variable, and its unique constraint is built from that same tuple. The ETL loader reads the keys from the model, so a change is made in one place. A database-free test checks that every model's `upsert_keys` match its primary key or one of its unique constraints.
 
