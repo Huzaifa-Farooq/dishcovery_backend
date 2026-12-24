@@ -28,7 +28,7 @@ class Recipe(Base):
     cuisine: Mapped[str | None] = mapped_column(String(100))
     region: Mapped[str | None] = mapped_column(String(100))
     continent: Mapped[str | None] = mapped_column(String(100))
-    dietary_style: Mapped[str | None] = mapped_column(String(100))
+    dietary_style: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     source: Mapped[str | None] = mapped_column(Text)
     recipedb_url: Mapped[str | None] = mapped_column(Text)
     primary_image: Mapped[str | None] = mapped_column(Text)
