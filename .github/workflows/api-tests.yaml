@@ -69,7 +69,7 @@ jobs:
           python -m pip install pytest
 
       - name: Core tests (schema rules)
-        run: python -m pytest packages/dishcovery_core/tests
+        run: python -m pytest packages/dishcovery_core/dishcovery_core/tests -v
 
       - name: Migrations apply to an empty database and match the models
         working-directory: packages/dishcovery_core/dishcovery_core
