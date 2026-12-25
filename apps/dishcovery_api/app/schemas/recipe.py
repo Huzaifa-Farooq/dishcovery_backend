@@ -47,7 +47,7 @@ class RecipeBase(ORMModel):
     region: Optional[str] = None
     country: Optional[str] = None
     cuisine: Optional[str] = None
-    dietary_style: Optional[str] = None
+    dietary_style: Optional[List[str]] = None
     primary_image: Optional[str] = None
 
     preparation_time_minutes: Optional[int] = None
@@ -124,6 +124,12 @@ class RecipeFilters(BaseModel):
     max_carb: Optional[float] = None
     sort_by: Optional[SortField] = None
     descending: bool = False
+
+    @property
+    def dietary_style_list(self) -> Optional[List[str]]:
+        if self.dietary_style:
+            return [s.strip() for s in self.dietary_style.split(",")]
+        return None
 
 
 class FiltersMetaData(BaseModel):

@@ -76,6 +76,45 @@ def get_dietary_styles(service: RecipeService = Depends(get_recipe_service)):
         lambda: sorted(service.get_dietary_styles()),
     )
 
+from typing import Annotated, Optional, List
+from fastapi import Query
+from app.schemas.recipe import RecipeFilters, SortField
+def get_recipe_filters(
+    recipe_name: Optional[str] = None,
+    continent: Optional[str] = None,
+    region: Optional[str] = None,
+    country: Optional[str] = None,
+    cuisine: Optional[str] = None,
+    dietary_style: Annotated[Optional[List[str]], Query()] = None,
+    min_calories: Optional[float] = None,
+    max_calories: Optional[float] = None,
+    min_protein: Optional[float] = None,
+    max_protein: Optional[float] = None,
+    min_fat: Optional[float] = None,
+    max_fat: Optional[float] = None,
+    min_carb: Optional[float] = None,
+    max_carb: Optional[float] = None,
+    sort_by: Optional[SortField] = None,
+    descending: bool = False,
+) -> RecipeFilters:
+    return RecipeFilters(
+        recipe_name=recipe_name,
+        continent=continent,
+        region=region,
+        country=country,
+        cuisine=cuisine,
+        dietary_style=dietary_style,
+        min_calories=min_calories,
+        max_calories=max_calories,
+        min_protein=min_protein,
+        max_protein=max_protein,
+        min_fat=min_fat,
+        max_fat=max_fat,
+        min_carb=min_carb,
+        max_carb=max_carb,
+        sort_by=sort_by,
+        descending=descending,
+    )
 
 @router.get("/search", response_model=PaginatedRecipes)
 def search_recipes(

@@ -202,6 +202,11 @@ def transform_recipe(df: pl.DataFrame) -> pl.DataFrame:
         pl.col("other_images").map_elements(lambda imgs: [parse_image(img) for img in imgs if parse_image(img)], return_dtype=OTHER_IMAGES_SCHEMA)
     )
 
+    # convert dietary_style to list of strings
+    df = df.with_columns(
+        pl.col("dietary_style").str.split(",").list.eval(pl.element().str.strip_chars())
+    )
+
     # dict to cols
     df = df.unnest(["cuisine_info", "servings_info"])
     df = df.drop(["cuisine_raw", "servings_raw", "data"])

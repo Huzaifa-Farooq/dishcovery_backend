@@ -28,7 +28,7 @@ class Recipe(Base):
     cuisine: Mapped[str | None] = mapped_column(String(100))
     region: Mapped[str | None] = mapped_column(String(100))
     continent: Mapped[str | None] = mapped_column(String(100))
-    dietary_style: Mapped[str | None] = mapped_column(String(100))
+    dietary_style: Mapped[list[str] | None] = mapped_column(ARRAY(Text))
     source: Mapped[str | None] = mapped_column(Text)
     recipedb_url: Mapped[str | None] = mapped_column(Text)
     primary_image: Mapped[str | None] = mapped_column(Text)
@@ -49,10 +49,12 @@ class Recipe(Base):
     ingredients: Mapped[list["Ingredient"]] = relationship(
         back_populates="recipe",
         cascade="all, delete-orphan",
+        order_by="Ingredient.ingredient_no"
     )
     instructions: Mapped[list["Instruction"]] = relationship(
         back_populates="recipe",
         cascade="all, delete-orphan",
+        order_by="Instruction.step_no"
     )
     nutrition: Mapped[list["Nutrition"]] = relationship(
         back_populates="recipe",
@@ -66,6 +68,7 @@ class Recipe(Base):
     temporal_process: Mapped[list["TemporalProcess"]] = relationship(
         back_populates="recipe",
         cascade="all, delete-orphan",
+        order_by="TemporalProcess.step_no"
     )
     utensils: Mapped[list["Utensil"]] = relationship(
         back_populates="recipe",
