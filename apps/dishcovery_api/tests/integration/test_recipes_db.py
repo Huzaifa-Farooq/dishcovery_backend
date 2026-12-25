@@ -4,7 +4,6 @@ from sqlalchemy.exc import IntegrityError
 
 from dishcovery_core.models import Ingredient, Recipe
 
-pytestmark = pytest.mark.integration
 
 PREFIX = "/api/v1/recipes"
 
@@ -13,7 +12,7 @@ SORT_FIELD = "calories_total"
 
 
 def make_recipe(recipe_id, name, *, continent="Europe", region="Southern Europe",
-                country="Italy", cuisine="Italian", dietary_style="Non Vegetarian",
+                country="Italy", cuisine="Italian", dietary_style=["Non Vegetarian"],
                 calories=500.0, protein=20.0, fat=15.0, carbs=60.0):
     return Recipe(
         recipe_id=recipe_id,
@@ -38,10 +37,10 @@ def seeded(db_session):
     db_session.add_all([
         make_recipe(1, "Spaghetti Carbonara", calories=500),
         make_recipe(2, "Dal Tadka", continent="Asia", region="Indian Subcontinent",
-                    country="India", cuisine="Indian", dietary_style="Vegetarian",
+                    country="India", cuisine="Indian", dietary_style=["Vegetarian"],
                     calories=300, protein=12, fat=8, carbs=40),
         make_recipe(3, "Vegan Ramen", continent="Asia", region="East Asia",
-                    country="Japan", cuisine="Japanese", dietary_style="Vegan",
+                    country="Japan", cuisine="Japanese", dietary_style=["Vegan"],
                     calories=700, protein=25, fat=20, carbs=90),
     ])
     r = db_session.query(Recipe).all()[-1]
@@ -72,13 +71,18 @@ def test_search_by_continent_and_region(client, seeded):
 
 
 def test_search_by_dietary_style(client, seeded):
-    response = client.get(f"{PREFIX}/search", params={"dietary_style": "Vegetarian"})
+    response = client.get(f"{PREFIX}/search", params={"dietary_style": ["Vegetarian"]})
     assert names(response) == ["Dal Tadka"]
 
 
 def test_search_by_calorie_range(client, seeded):
     response = client.get(f"{PREFIX}/search", params={"min_calories": 400, "max_calories": 600})
     assert names(response) == ["Spaghetti Carbonara"]
+
+
+def test_multiple_dietary_styles(client, seeded):
+    response = client.get(f"{PREFIX}/search", params={"dietary_style": "Vegetarian, Vegan"})
+    assert names(response) == ["Dal Tadka", "Vegan Ramen"]
 
 
 def test_search_by_part_of_the_name(client, seeded):

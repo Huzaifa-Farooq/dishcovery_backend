@@ -49,10 +49,12 @@ class Recipe(Base):
     ingredients: Mapped[list["Ingredient"]] = relationship(
         back_populates="recipe",
         cascade="all, delete-orphan",
+        order_by="Ingredient.ingredient_no"
     )
     instructions: Mapped[list["Instruction"]] = relationship(
         back_populates="recipe",
         cascade="all, delete-orphan",
+        order_by="Instruction.step_no"
     )
     nutrition: Mapped[list["Nutrition"]] = relationship(
         back_populates="recipe",
@@ -66,6 +68,7 @@ class Recipe(Base):
     temporal_process: Mapped[list["TemporalProcess"]] = relationship(
         back_populates="recipe",
         cascade="all, delete-orphan",
+        order_by="TemporalProcess.step_no"
     )
     utensils: Mapped[list["Utensil"]] = relationship(
         back_populates="recipe",

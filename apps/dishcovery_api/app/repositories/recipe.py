@@ -21,6 +21,7 @@ def _summary_options():
         joinedload(Recipe.rating).load_only(Rating.total_ratings, Rating.average_rating),
     )
 
+
 class RecipeRepository:
     def __init__(self, db: Session):
         self.db = db
@@ -49,7 +50,8 @@ class RecipeRepository:
     def get_countries(self, region: Optional[str] = None) -> List[str]:
         query = self.db.query(Recipe.country).distinct()
         if region:
-            query = query.filter(Recipe.country == region)
+            query = query.filter(Recipe.region == region)
+
         return [row[0] for row in query.all() if row[0]]
 
     def get_cuisines(self, continent: Optional[str] = None, region: Optional[str] = None):
@@ -67,9 +69,8 @@ class RecipeRepository:
             style.strip()
             for row in rows
             if row[0]
-            for value in row[0].split(",")
-            for style in [value.strip()]
-            if style
+            for style in row[0]
+            if style and style.strip()
         }
         return sorted(styles)
 
@@ -120,7 +121,7 @@ class RecipeRepository:
         if filters.country:
             query = query.filter(Recipe.country == filters.country)
         if filters.dietary_style:
-            query = query.filter(Recipe.dietary_style.ilike(f"%{filters.dietary_style}%"))
+            query = query.filter(Recipe.dietary_style.overlap(filters.dietary_style_list))
 
         for column, low, high in (
             (Recipe.calories_total, filters.min_calories, filters.max_calories),

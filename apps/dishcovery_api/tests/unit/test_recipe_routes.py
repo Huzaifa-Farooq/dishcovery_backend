@@ -16,7 +16,7 @@ SUMMARY = RecipeSummary.model_validate({
     "region": "Southern Europe",
     "country": "Italy",
     "cuisine": "Italian",
-    "dietary_style": "Non Vegetarian",
+    "dietary_style": ["Non Vegetarian"],
     "primary_image": None,
     "preparation_time_minutes": 10,
     "cooking_time_minutes": 20,
