@@ -41,7 +41,7 @@ class RecipeSchema(pa.DataFrameModel):
     cuisine: str = pa.Field(nullable=True)
     region: str = pa.Field(nullable=True)
     continent: str = pa.Field(nullable=True)
-    dietary_style: str = pa.Field(nullable=True)
+    dietary_style: list[str] = pa.Field(nullable=True)
     source: str = pa.Field(nullable=True)
     recipedb_url: str = pa.Field(nullable=True)
     primary_image: str = pa.Field(nullable=True)

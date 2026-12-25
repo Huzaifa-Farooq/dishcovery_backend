@@ -1,8 +1,12 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 import os
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=os.path.join(os.path.dirname(__file__), "../../.env")
+    )
+
     PROJECT_NAME: str
     DATABASE_URL: str
     REDIS_URL: str
@@ -18,6 +22,3 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> list[str]:
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
-    
-    class Config:
-        env_file = os.path.join(os.path.dirname(__file__), "../../.env")

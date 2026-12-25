@@ -26,8 +26,6 @@ Open [`/docs`](https://di-35769b93eb47470a955d7f1efc76366a.ecs.eu-north-1.on.aws
 - Ordering: `sort_by` (a fixed list of allowed fields) and `descending`
 - Pagination: page and page size
 
-Sorting uses a whitelist of fields rather than arbitrary column names, and a stable secondary order keeps pagination consistent.
-
 ### Requests rate limiting
 Recipe requests are rate limited by using FastAPI middleware to 30 requests/minute using user's IP address.
 
