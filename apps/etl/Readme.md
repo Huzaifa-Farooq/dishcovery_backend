@@ -31,6 +31,31 @@ The loader is built so that it is safe to run again at any time:
 - **Deduplicated.** Duplicate keys within a batch are dropped before the statement runs, which would otherwise fail.
 - **Strict about columns.** The loader raises an error if a table has columns the model doesn't know about, instead of silently dropping data.
 
+## Architecture
+
+```mermaid
+flowchart TB
+    raw["countries JSON files<br/>100k+ recipes"]
+
+    subgraph etl["dishcovery_etl"]
+        ingest["Ingest"]
+        extract["Extract<br/>split into tables"]
+        transform["Transform with Polars<br/>clean, parse, derive"]
+        validate{"Pandera schema<br/>checks pass?"}
+        staging[("Staging<br/>Parquet files")]
+        load["Load<br/>dedupe, column check,<br/>upsert in foreign-key order"]
+    end
+
+    stop["Run stops"]
+    db[("PostgreSQL")]
+    core["dishcovery_core<br/>models and upsert keys"]
+
+    raw --> ingest --> extract --> transform --> validate
+    validate -->|yes| staging --> load --> db
+    validate -->|no| stop
+    core -. imported by .-> load
+```
+
 ## Setup
 
 From the repository root, in a virtual environment:

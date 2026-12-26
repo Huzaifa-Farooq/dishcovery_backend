@@ -48,6 +48,35 @@ Todos: Add purpose of auth related vars once implemented
 
 Create a `.env` for local work and never commit it.
 
+## Architecture
+```mermaid
+flowchart TB
+    client["Client<br/>Next.js frontend or Swagger UI"]
+    health["GET /health<br/>no database access"]
+
+    subgraph api["dishcovery_api: FastAPI"]
+        limit["Rate limiting<br/>30 requests/min per IP"]
+        routes["v1 recipe routes"]
+        cache{"Cache enabled<br/>and hit?"}
+        query["Database query"]
+    end
+
+    redis[("Redis<br/>optional")]
+    db[("PostgreSQL")]
+    core["dishcovery_core<br/>models and DB settings"]
+
+    client --> limit --> routes --> cache
+    client --> health
+    cache -->|yes| response["JSON response"]
+    cache -->|no| query
+    cache -. reads .-> redis
+    query --> db
+    query -. stores result if enabled .-> redis
+    query --> response
+    core -. imported by .-> query
+
+```
+If Redis is unreachable, the API logs a warning and reads from PostgreSQL.
 ## Run locally
 
 From the repository root:

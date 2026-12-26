@@ -42,7 +42,7 @@ flowchart TB
 
     subgraph etl["ETL pipeline: run manually"]
         direction LR
-        raw["63 country<br/>JSON files"] --> extract["Extract"] --> transform["Transform<br/>Polars"] --> validate["Validate<br/>Pandera"] --> parquet["Staging<br/>Parquet"] --> load["Load<br/>upserts"]
+        raw["JSON files"] --> extract["Extract"] --> transform["Transform<br/>Polars"] --> validate["Validate<br/>Pandera"] --> parquet["Staging<br/>Parquet"] --> load["Load<br/>upserts"]
     end
 
     core["dishcovery_core<br/>models and migrations"]
