@@ -1,5 +1,6 @@
 import polars as pl
 import os
+from loguru import logger
 
 from loading.postgres import load_processed_to_postgres
 
@@ -18,7 +19,7 @@ def load_processed(
 
         df.write_parquet(output_path)
 
-    print(f"Processed datasets saved to {output_dir}.")
+    logger.info(f"Processed datasets saved to {output_dir}.")
 
     if not load_to_database:
         return {}
@@ -26,5 +27,5 @@ def load_processed(
     row_counts = load_processed_to_postgres(dataframes_dict)
 
     for table, count in row_counts.items():
-        print(f"Loaded {count} {table} records into PostgreSQL.")
+        logger.info(f"Loaded {count} {table} records into PostgreSQL.")
     return row_counts

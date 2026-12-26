@@ -8,7 +8,7 @@ This repository is a monorepo with three parts that share one data layer:
 - a shared **core** package (SQLAlchemy models and Alembic migrations),
 - an **ETL pipeline** that cleans the raw recipe data and loads it into PostgreSQL.
 
-**Live API docs:** [https://di-35769b93eb47470a955d7f1efc76366a.ecs.eu-north-1.on.aws/docs](https://di-35769b93eb47470a955d7f1efc76366a.ecs.eu-north-1.on.aws/docs).
+**Live API docs:** [AWS](https://di-35769b93eb47470a955d7f1efc76366a.ecs.eu-north-1.on.aws/docs) or [Github Pages](https://huzaifa-farooq.github.io/dishcovery_backend/).
 **Frontend:** [https://dishcovery-pink.vercel.app/](https://dishcovery-pink.vercel.app/)
 
 ## What it does

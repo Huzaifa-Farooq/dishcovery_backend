@@ -1,14 +1,37 @@
 import polars as pl
+from loguru import logger
 
 
-def validate_recipe_quality(df: pl.DataFrame) -> pl.DataFrame:
-    if df["recipe_id"].n_unique() != df.height:
-        raise ValueError("Duplicate recipe_id found in recipes")
+def validate_recipe_quality(df: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """
+    Validates the quality of the recipe data.
+    Returns a tuple of (valid_rows, invalid_rows).
+    """
+    df = df.with_row_index("row_id")
 
-    if df["recipe_name"].is_null().any():
-        raise ValueError("Null recipe names found in recipes")
+    duplicate_id = pl.when(
+        pl.col("recipe_id").is_duplicated()
+    ).then(pl.lit("duplicate recipe_id"))
 
-    return df
+    missing_name = pl.when(
+        pl.col("recipe_name").is_null()
+        | (pl.col("recipe_name").str.strip_chars() == "")
+    ).then(pl.lit("null or empty recipe_name"))
+
+    invalid_rows = df.with_columns(
+        pl.concat_str(
+            [duplicate_id, missing_name],
+            separator="; ",
+            ignore_nulls=True,
+        ).alias("rejection_reason")
+    ).filter(pl.col("rejection_reason") != "")
+
+    valid_rows_df = df.join(
+        invalid_rows.select("row_id"),
+        on="row_id",
+        how="anti"
+    ).drop("row_id")
+    return valid_rows_df, invalid_rows
 
 
 def validate_ingredients(df: pl.DataFrame) -> pl.DataFrame:
@@ -17,7 +40,8 @@ def validate_ingredients(df: pl.DataFrame) -> pl.DataFrame:
     invalid_rows = df.filter(
         pl.col("ingredient_name").is_null()
         | (pl.col("ingredient_name").str.strip_chars() == "")
-    )
+    ).with_columns(
+        pl.lit("null or empty ingredient_name").alias("rejection_reason"))
 
     warning_rows = df.filter(
         pl.col("quantity").is_null()
@@ -29,15 +53,10 @@ def validate_ingredients(df: pl.DataFrame) -> pl.DataFrame:
         how="anti"
     ).drop("row_id")
 
-    if invalid_rows.height > 0:
-        print(f"Invalid: {invalid_rows.height} rows with null or empty ingredient_name found in ingredients. These rows will be dropped.")
-        print(invalid_rows)
-
     if warning_rows.height > 0:
-        print(f"Warning: {warning_rows.height} rows with null quantity found in ingredients. These rows will be kept, but quantity will be set to 0.")
-        print(warning_rows)
+        logger.warning(f"Warning: {warning_rows.height} rows with null quantity found in ingredients. These rows will be kept, but quantity will be set to 0.")
 
-    return valid_rows_df
+    return valid_rows_df, invalid_rows
 
 
 def validate_utensils(df: pl.DataFrame) -> pl.DataFrame:
@@ -46,7 +65,8 @@ def validate_utensils(df: pl.DataFrame) -> pl.DataFrame:
     invalid_rows = df.filter(
         pl.col("utensil_name").is_null()
         | (pl.col("utensil_name").str.strip_chars() == "")
-    )
+    ).with_columns(
+        pl.lit("null or empty utensil_name").alias("rejection_reason"))
 
     valid_rows_df = df.join(
         invalid_rows.select("row_id"),
@@ -54,8 +74,4 @@ def validate_utensils(df: pl.DataFrame) -> pl.DataFrame:
         how="anti"
     ).drop("row_id")
 
-    if invalid_rows.height > 0:
-        print(f"Invalid: {invalid_rows.height} rows with null or empty utensil_name found in utensils. These rows will be dropped.")
-        print(invalid_rows)
-
-    return valid_rows_df
+    return valid_rows_df, invalid_rows

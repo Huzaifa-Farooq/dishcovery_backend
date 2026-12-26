@@ -2,7 +2,12 @@ import polars as pl
 
 
 
-def validate_relationship_to_recipe(df: pl.DataFrame, recipes_df: pl.DataFrame) -> None:
+
+
+def validate_relationship_to_recipe(
+        df: pl.DataFrame, 
+        recipes_df: pl.DataFrame
+    ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """
     Validates that the recipes_df in the given DataFrame exists in the recipe DataFrame.
     """
@@ -10,6 +15,13 @@ def validate_relationship_to_recipe(df: pl.DataFrame, recipes_df: pl.DataFrame) 
         recipes_df.select("recipe_id"),
         on="recipe_id",
         how="anti",
+    ).with_columns(pl.lit("recipe rejected or missing").alias("rejection_reason"))
+
+    # exclude invalid rows from the original DataFrame
+    valid_df = df.join(
+        invalid.select("recipe_id"),
+        on="recipe_id",
+        how="anti",
     )
-    if invalid.height > 0:
-        raise ValueError(f"Invalid recipe_id(s) found: {invalid.select('recipe_id').to_series().to_list()}")
+
+    return (valid_df, invalid)

@@ -1,5 +1,6 @@
 from tqdm import tqdm
 import polars as pl
+from loguru import logger
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from dishcovery_core.models import (
@@ -63,7 +64,7 @@ def load_records(
     update_cols = [c for c in df.columns if c not in keys]
     changed = 0
 
-    for offset in tqdm(range(0, df.height, batch_size)):
+    for offset in range(0, df.height, batch_size):
         rows = df.slice(offset, batch_size).to_dicts()
         if not rows:
             continue
@@ -114,6 +115,7 @@ def load_processed_to_postgres(
 
     results: dict[str, int] = {}
     for name in order:
+        logger.info("Loading {} records into PostgreSQL...", name)
         results[name] = load_records(
             name,
             normalized[name],
