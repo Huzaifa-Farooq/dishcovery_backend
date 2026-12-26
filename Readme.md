@@ -20,23 +20,44 @@ This repository is a monorepo with three parts that share one data layer:
 - Serves location and cuisine metadata (continent, region, country) to drive the filter UI.
 - Uses Redis caching when it is configured. The API works the same without it.
 
-## Architecture
+## Dishcovery Architecture
 
 ```mermaid
-flowchart LR
-    User["User"] --> FE["Next.js frontend"]
-    FE -->|HTTPS| ALB["Application Load Balancer"]
+flowchart TB
+    user(["User's browser"])
+    web["Next.js frontend<br/>Vercel"]
 
-    subgraph AWS["AWS (eu-north-1)"]
-        ALB --> API["FastAPI on ECS Fargate (Express Mode)"]
-        API --> RDS[("RDS PostgreSQL")]
-        SM["Secrets Manager"] -. "DATABASE_URL" .-> API
-        ECR[("AWS ECR")] -. "image" .-> API
+    subgraph cicd["CI/CD: GitHub Actions"]
+        direction LR
+        push["Push to master"] --> tests["API tests"] --> build["Build Docker image"]
     end
 
-    GH["GitHub Actions"] -->|"OIDC: build and push"| ECR
-    GH -->|"deploy"| API
-    ETL["ETL pipeline"] -->|"Upserts"| RDS
+    subgraph aws["AWS eu-north-1"]
+        ecr["ECR"]
+        alb["Application Load Balancer"]
+        api["FastAPI<br/>ECS Express Mode"]
+        secrets["Secrets Manager"]
+        db[("RDS PostgreSQL")]
+    end
+
+    subgraph etl["ETL pipeline: run manually"]
+        direction LR
+        raw["63 country<br/>JSON files"] --> extract["Extract"] --> transform["Transform<br/>Polars"] --> validate["Validate<br/>Pandera"] --> parquet["Staging<br/>Parquet"] --> load["Load<br/>upserts"]
+    end
+
+    core["dishcovery_core<br/>models and migrations"]
+
+    user -->|loads pages| web
+    user -->|API requests| alb
+    alb --> api
+    api --> db
+    secrets -->|DATABASE_URL| api
+    build -->|push image| ecr
+    build -->|deploy| api
+    ecr -->|pull image| api
+    load --> db
+    core -. shared by .-> api
+    core -. shared by .-> load
 ```
 
 ## Repository layout
